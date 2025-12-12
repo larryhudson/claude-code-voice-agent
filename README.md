@@ -132,7 +132,7 @@ docker compose up --build -d
 This will:
 - Build the Docker image
 - Start the agent in the background
-- Mount your workspace directory (configure in `docker-compose.yml`)
+- Mount your workspace directory (default: `./workspace`)
 - Auto-restart if the container crashes
 
 To view logs:
@@ -144,6 +144,41 @@ To stop:
 ```bash
 docker compose down
 ```
+
+#### Configuring Your Workspace Directory
+
+By default, the agent mounts `./workspace` as the directory where Claude can read/write files. To use a different directory:
+
+1. Copy the override template:
+   ```bash
+   cp docker-compose.override.yml.example docker-compose.override.yml
+   ```
+
+2. Edit `docker-compose.override.yml` and update the path:
+   ```yaml
+   services:
+     voice-agent:
+       volumes:
+         - /path/to/your/project:/workspace
+   ```
+
+The override file is gitignored, so your local paths won't be committed to the repository.
+
+**Optional: Git Worktree Support**
+
+If you're using [git worktrees](https://git-scm.com/docs/git-worktree) and want the agent to access git commands, add to your `docker-compose.override.yml`:
+
+```yaml
+services:
+  voice-agent:
+    environment:
+      - GIT_WORKTREE_NAME=your-worktree-name
+    volumes:
+      - /path/to/your/worktree:/workspace
+      - /path/to/your/main/repo/.git:/workspace/.git-main:ro
+```
+
+The included `docker-entrypoint.sh` will automatically configure git to work with the worktree.
 
 #### Testing Your Agent
 

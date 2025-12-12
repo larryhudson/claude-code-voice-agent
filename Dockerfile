@@ -69,6 +69,11 @@ COPY . .
 # This ensures the application can read/write files as needed
 RUN chown -R appuser:appuser /app
 
+# Copy and set up the entrypoint script for git worktree support
+COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh && \
+    chown appuser:appuser /usr/local/bin/docker-entrypoint.sh
+
 # Switch to the non-privileged user for all subsequent operations
 # This improves security by not running as root
 USER appuser
@@ -93,4 +98,5 @@ ENV CLAUDE_CODE_SKIP_FIRST_RUN_NOTICE=1
 # The "start" command tells the worker to connect to LiveKit and begin waiting for jobs.
 # Note: We stay in /app so uv can find its venv. Claude's cwd is set to /workspace in code.
 WORKDIR /app
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
 CMD ["uv", "run", "src/agent.py", "start"]

@@ -28,6 +28,7 @@ services:
     volumes:
       # Mount a local directory as /workspace
       # Change ./workspace to your actual project path if needed
+      # Or override in docker-compose.override.yml for local development
       - ./workspace:/workspace
 
     # Optional: expose metrics port if needed
